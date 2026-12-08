@@ -31,13 +31,13 @@ export function Resenas({ resenas, valoracion, fichaGoogle, testimonio, max }: P
     <section id="resenas" aria-labelledby="titulo-resenas" className="contenedor seccion">
       <div className="mb-[clamp(32px,4vw,52px)] flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="flex flex-col gap-3">
-          <p className="antetitulo">Reseñas</p>
+          <p className="antetitulo before:hidden"><span aria-hidden="true" className="text-base leading-none text-acento">★</span>Reseñas</p>
           <h2 id="titulo-resenas" className="h2">
             El tablón del taller
           </h2>
           {valoracion && (
             <p className="text-[17px] text-texto-suave">
-              <strong className="text-texto">{mediaVisible(valoracion.media)} de 5</strong> · {totalResenas(valoracion.total)} en Google
+              <span aria-hidden="true" className="text-acento">★</span> <strong className="text-texto">{mediaVisible(valoracion.media)} de 5</strong> · {totalResenas(valoracion.total)} en Google
             </p>
           )}
         </div>
