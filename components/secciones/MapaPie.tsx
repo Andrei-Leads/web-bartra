@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { direccionLinea, urlComoLlegar, type SiteConfig } from "@andrei-leads/core";
 
+import { MapaInteractivo } from "@/components/cliente/MapaInteractivo";
+
 type Props = {
   nombre: string;
   contacto: Pick<SiteConfig["contacto"], "direccion" | "coordenadas" | "fichaGoogle">;
@@ -30,17 +32,28 @@ export function MapaPie({ nombre, contacto, mapa }: Props) {
         Dónde estamos
       </h2>
       <div className="grid overflow-hidden rounded-tarjeta bg-superficie lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <a href={google} target="_blank" rel="noopener" className="relative block aspect-[5/3] lg:aspect-auto lg:min-h-[300px]">
-          <Image src={mapa} alt={`Mapa: ${nombre} en ${direccionLinea(direccion)}`} fill sizes="(min-width: 1024px) 780px, 100vw" quality={90} className="object-cover" />
-          {/* Chincheta: la punta cae en el centro exacto del mapa (las coordenadas). */}
-          <span aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_4px_rgb(42_32_25/0.35)]">
-            <svg viewBox="0 0 32 44" className="h-11 w-8">
-              <path d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 44 16 44s16-16.5 16-28.3C32 7 24.8 0 16 0Z" fill="var(--color-primario)" />
-              <circle cx="16" cy="15.5" r="6" fill="var(--color-superficie)" />
-            </svg>
-          </span>
-          <span className="absolute right-2 bottom-2 rounded bg-superficie/90 px-1.5 py-0.5 text-[11px] text-texto-suave">© OpenStreetMap</span>
-        </a>
+        <div className="relative aspect-[5/3] overflow-hidden lg:aspect-auto lg:min-h-[300px]">
+          <MapaInteractivo lat={lat} lng={lng} nombre={nombre}>
+            <a href={google} target="_blank" rel="noopener" className="absolute inset-0 block">
+              <Image
+                src={mapa}
+                alt={`Mapa: ${nombre} en ${direccionLinea(direccion)}`}
+                fill
+                sizes="(min-width: 1024px) 780px, 100vw"
+                quality={90}
+                className="object-cover"
+              />
+              {/* Chincheta: la punta cae en el centro exacto del mapa (las coordenadas). */}
+              <span aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full drop-shadow-[0_3px_4px_rgb(42_32_25/0.35)]">
+                <svg viewBox="0 0 32 44" className="h-11 w-8">
+                  <path d="M16 0C7.2 0 0 7 0 15.7 0 27.5 16 44 16 44s16-16.5 16-28.3C32 7 24.8 0 16 0Z" fill="var(--color-primario)" />
+                  <circle cx="16" cy="15.5" r="6" fill="var(--color-superficie)" />
+                </svg>
+              </span>
+              <span className="absolute right-2 bottom-2 rounded bg-superficie/90 px-1.5 py-0.5 text-[11px] text-texto-suave">© OpenStreetMap</span>
+            </a>
+          </MapaInteractivo>
+        </div>
         <div className="flex flex-col justify-center gap-4 p-[clamp(20px,3vw,32px)]">
           <p className="font-titulo text-xl leading-[1.25] font-medium">
             {direccion.calle}
