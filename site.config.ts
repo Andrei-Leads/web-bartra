@@ -1,7 +1,7 @@
 // Demo para Carpintería de Aluminio Bartra (Horta-Guinardó, Barcelona), template «Taller de siempre».
 // Datos públicos de su ficha de Google (nombre, dirección, teléfono, horario, reseñas).
-// PROVISIONAL (marcado abajo): razón social, NIF y email. Sin WhatsApp (solo tenemos el fijo).
-// Fotos: de relleno del template (origen "ia"); ninguna en /trabajos. Sin permiso aún para usar las suyas.
+// PROVISIONAL (marcado abajo): razón social, NIF y email. WhatsApp 691 634 885 (dado por ysst, 8-dic).
+// Fotos: de su ficha de Google, con permiso del negocio (ysst, 8-dic-2026).
 import { defineSiteConfig } from "@andrei-leads/core";
 
 export default defineSiteConfig({
@@ -10,11 +10,12 @@ export default defineSiteConfig({
     nombreLegal: "Carpintería de Aluminio Bartra", // PROVISIONAL: razón social real sin confirmar
     nif: "B00000000", // PROVISIONAL
     sector: "Carpintería de aluminio",
-    descripcionCorta: "Carpintería de aluminio de barrio en Horta-Guinardó: ventanas a medida, puertas, rejas y mosquiteras. Medimos, fabricamos e instalamos.",
+    descripcionCorta: "Carpintería de aluminio de barrio en Horta-Guinardó: ventanas a medida, puertas, rejas, mosquiteras y toldos. Medimos, fabricamos e instalamos.",
     tipoSchema: ["HomeAndConstructionBusiness"],
   },
   contacto: {
     telefono: "+34933582528",
+    whatsapp: "+34691634885",
     email: "info@aluminiosbartra.example", // PROVISIONAL
     direccion: { calle: "Passatge de Vila i Rosell, 10", cp: "08032", ciudad: "Barcelona", provincia: "Barcelona" },
     horario: [
@@ -28,8 +29,8 @@ export default defineSiteConfig({
   zonas: [],
   valoracion: { media: 4.9, total: 76 },
   imagenesHero: [
-    { src: "/ejemplo/hero-taller.jpg", alt: "Interior del taller con luz de claraboya sobre el banco de trabajo", origen: "ia" },
-    { src: "/ejemplo/servicio-aluminio.jpg", alt: "Ventana corredera de aluminio terminada sobre el banco del taller", origen: "ia" },
+    { src: "/fotos/tienda-fachada.jpg", alt: "Fachada de la tienda de Aluminios Bartra en el Passatge de Vila i Rosell", origen: "ficha-google" },
+    { src: "/fotos/ventana-reja.jpg", alt: "Ventana de aluminio con reja vista desde dentro", origen: "ficha-google" },
   ],
   servicios: [
     {
@@ -40,7 +41,7 @@ export default defineSiteConfig({
         "Fabricamos cada ventana a la medida del hueco y la instalamos nosotros. Al terminar retiramos la ventana vieja y los escombros y lo dejamos todo limpio.",
       ],
       incluye: ["Medición en casa", "Ventana a medida", "Instalación por nuestros montadores", "Retirada de la ventana vieja y limpieza"],
-      imagenes: [{ src: "/ejemplo/servicio-aluminio.jpg", alt: "Ventana corredera de aluminio sobre el banco del taller", origen: "ia" }],
+      imagenes: [{ src: "/fotos/ventana-reja.jpg", alt: "Ventana de aluminio con reja vista desde dentro", origen: "ficha-google" }],
       preguntas: [],
     },
     {
@@ -51,7 +52,7 @@ export default defineSiteConfig({
         "Si la instalación se complica, no nos vamos hasta que la puerta cierra como tiene que cerrar.",
       ],
       incluye: ["Medición", "Fabricación a medida", "Instalación", "Ajuste final"],
-      imagenes: [{ src: "/ejemplo/obra-05-puerta-montgat.jpg", alt: "Puerta metálica gris en la entrada de una planta baja", origen: "ia" }],
+      imagenes: [{ src: "/fotos/tienda-interior.jpg", alt: "Exposición de puertas y ventanas de aluminio en la tienda", origen: "ficha-google" }],
       preguntas: [],
     },
     {
@@ -61,7 +62,7 @@ export default defineSiteConfig({
         "Hacemos rejas a la medida de cada ventana o balcón, fijas o con hojas practicables para poder abrirlas desde dentro.",
       ],
       incluye: ["Medición", "Reja a medida", "Instalación"],
-      imagenes: [],
+      imagenes: [{ src: "/fotos/reja-extensible-1.jpg", alt: "Reja extensible plegada ante una puerta de terraza", origen: "ficha-google" }, { src: "/fotos/reja-fija.jpg", alt: "Ventana con reja fija en una fachada de ladrillo", origen: "ficha-google" }],
       preguntas: [],
     },
     {
@@ -74,8 +75,40 @@ export default defineSiteConfig({
       imagenes: [],
       preguntas: [],
     },
+    {
+      titulo: "Toldos", slug: "toldos",
+      descripcion: "Toldos para terrazas y balcones, a la medida del espacio.",
+      contenido: [
+        "Tomamos medidas de la terraza o el balcón y te instalamos el toldo para que tengas sombra donde la necesitas.",
+      ],
+      incluye: ["Medición", "Toldo a medida", "Instalación"],
+      imagenes: [{ src: "/fotos/toldo-terraza.jpg", alt: "Toldo extendido sobre una terraza con plantas", origen: "ficha-google" }],
+      preguntas: [],
+    },
   ],
-  trabajos: [],
+  trabajos: [
+    {
+      titulo: "Rejas extensibles en una planta baja", slug: "rejas-extensibles",
+      descripcion: "Rejas extensibles para la puerta y las ventanas que dan a la terraza: se pliegan a un lado cuando no hacen falta.",
+      servicio: "rejas",
+      contenido: [],
+      imagenes: [{ src: "/fotos/reja-extensible-1.jpg", alt: "Reja extensible plegada ante una puerta de terraza", origen: "ficha-google" }, { src: "/fotos/reja-extensible-2.jpg", alt: "Rejas extensibles cerradas en la puerta y la ventana de la terraza", origen: "ficha-google" }, { src: "/fotos/reja-extensible-3.jpg", alt: "Reja extensible en una ventana de la planta baja", origen: "ficha-google" }],
+    },
+    {
+      titulo: "Ventana de aluminio con reja", slug: "ventana-con-reja",
+      descripcion: "Ventana de aluminio en gris oscuro con reja a juego.",
+      servicio: "ventanas-aluminio",
+      contenido: [],
+      imagenes: [{ src: "/fotos/ventana-reja.jpg", alt: "Ventana de aluminio con reja vista desde dentro", origen: "ficha-google" }, { src: "/fotos/reja-fija.jpg", alt: "Ventana con reja fija en una fachada de ladrillo", origen: "ficha-google" }],
+    },
+    {
+      titulo: "Toldo para una terraza", slug: "toldo-terraza",
+      descripcion: "Toldo extensible para dar sombra a toda la terraza.",
+      servicio: "toldos",
+      contenido: [],
+      imagenes: [{ src: "/fotos/toldo-terraza.jpg", alt: "Toldo extendido sobre una terraza con plantas", origen: "ficha-google" }],
+    },
+  ],
   resenas: [
     { autor: "Teresa P.", puntuacion: 5, fuente: "google", texto: "Después de buscar varias empresas de carpintería de aluminio y con presupuestos parecidos, nos decidimos por Carpintería de Aluminio Bartra. Ayer terminaron la instalación de las ventanas y han quedado muy bonitas. 5 estrellas por el trato de Imma en la tienda, por su atención e información, y por la profesionalidad y el buen trabajo de los tres montadores." },
     { autor: "Jordi C.", puntuacion: 5, fuente: "google", texto: "Me han cambiado las mosquiteras de casa. A destacar la rapidez para venir a tomar las medidas, la rapidez en venir a ponerlas y la profesionalidad de los técnicos. Paco y su ayudante no solo retiraron los escombros, sino que lo dejaron todo más limpio de lo que estaba." },
@@ -91,12 +124,12 @@ export default defineSiteConfig({
   empresa: {
     historia: [
       "Somos una carpintería de aluminio de Horta-Guinardó, con tienda en el Passatge de Vila i Rosell. Hay familias del barrio que nos llamaron hace más de veinte años para cambiar sus ventanas y que hoy vuelven a llamarnos sus hijos.",
-      "En la tienda te atendemos y te asesoramos; nuestros montadores toman medidas en casa e instalan ventanas, puertas, rejas y mosquiteras.",
+      "En la tienda te atendemos y te asesoramos; nuestros montadores toman medidas en casa e instalan ventanas, puertas, rejas, mosquiteras y toldos.",
     ],
     imagenes: [
-      { src: "/ejemplo/taller-banco.jpg", alt: "Banco de trabajo con herramientas", origen: "ia" },
-      { src: "/ejemplo/taller-espalda.jpg", alt: "Una persona de espaldas trabajando en la plegadora", origen: "ia" },
-      { src: "/ejemplo/taller-manos.jpg", alt: "Dos pares de manos sujetando un perfil", origen: "ia" },
+      { src: "/fotos/tienda-interior.jpg", alt: "Exposición de puertas y ventanas en la tienda", origen: "ficha-google" },
+      { src: "/fotos/tienda-persiana.jpg", alt: "Rótulo «Fabricació pròpia en fusteria d'alumini» sobre la persiana de la tienda", origen: "ficha-google" },
+      { src: "/fotos/tienda-calle.jpg", alt: "La tienda vista desde el paso de peatones del pasaje", origen: "ficha-google" },
     ],
     equipo: [],
   },

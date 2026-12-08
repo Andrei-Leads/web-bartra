@@ -1,10 +1,10 @@
 # Demo Aluminios Bartra (8-dic-2026): estado
 
 - Lead: Carpintería de Aluminio Bartra, Passatge de Vila i Rosell 10, 08032 Barcelona. Tel 933 58 25 28. Llamada del 4-dic: «interesado».
-- **Permiso de fotos: NO pedido aún.** Todas las fotos son de relleno del template (IA); `trabajos: []`.
-- PROVISIONAL: `nombreLegal`, `nif` (B00000000) y `email` (.example, oculto en el pie y en /contacto). Sin WhatsApp (sin configurador; solo «Llamar»).
+- **Fotos: de su ficha de Google, con permiso del negocio (ysst, 8-dic-2026).** 10 fotos en `public/fotos/`; sin fotos de IA. 3 trabajos con descripción mínima (sin lugar ni año: preguntarlos).
+- PROVISIONAL: `nombreLegal`, `nif` (B00000000) y `email` (.example, oculto en el pie y en /contacto). WhatsApp 691 634 885 (dado por ysst, 8-dic).
 - Nombre corto en la cabecera: «Aluminios Bartra» (así los llama una reseña); el nombre de Google tiene 30 caracteres.
-- Sin año de fundación (las reseñas hablan de más de 20–25 años, sin cifra exacta), sin equipo (nombres de reseñas: Imma, Alicia, Paco, Jordi; pedir permiso), sin zonas, sin preguntas ni garantías.
+- Sin año de fundación (las reseñas hablan de más de 20–25 años, sin cifra exacta), sin equipo (nombres de reseñas: Imma, Alicia, Paco, Jordi; pedir permiso), sin zonas, sin preguntas ni garantías. «Toldos» añadido por el rótulo de la tienda y una foto; confirmar. Mosquiteras sin foto.
 - Cambios de demo: calidad de imagen 85/90; sellos de «El taller» con `auto-fill` (con un solo sello ocupaba todo el ancho: fallo del template).
 
 ---
