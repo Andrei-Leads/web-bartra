@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { direccionLinea, urlComoLlegar, type SiteConfig } from "@andrei-leads/core";
+import { direccionLinea, urlComoLlegar, type SiteConfig, MapaGoogle } from "@andrei-leads/core";
 
-import { MapaInteractivo } from "@/components/cliente/MapaInteractivo";
 import { contexto } from "@/lib/idioma";
 
 type Props = {
@@ -18,12 +17,13 @@ const PRINCIPAL = `${BASE} border-primario bg-primario text-sobre-primario hover
 /**
  * Mapa del pie: imagen fija del mapa servida desde la propia web (sin iframes, sin cookies ni
  * peticiones a terceros al cargar) con una chincheta en el punto exacto y botones para abrirlo en la
- * app de mapas del visitante. Tocar el mapa abre la ficha de Google.
+ * app de mapas del visitante. Tocar el mapa abre la ficha de Google; «Ver mapa» carga el mapa de
+ * Google (<MapaGoogle /> de core 0.9.0: el iframe solo se monta tras el clic, y las legales lo explican).
  */
 export async function MapaPie({ nombre, contacto, mapa }: Props) {
   const { coordenadas, direccion, fichaGoogle } = contacto;
   if (!coordenadas) return null;
-  const { idioma, tx } = await contexto();
+  const { idioma, tx, config } = await contexto();
   const { lat, lng } = coordenadas;
   const google = fichaGoogle ?? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
   const apple = `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(nombre)}`;
@@ -34,8 +34,8 @@ export async function MapaPie({ nombre, contacto, mapa }: Props) {
         {tx.dondeEstamos}
       </h2>
       <div className="grid overflow-hidden rounded-tarjeta bg-superficie lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="relative aspect-[5/3] overflow-hidden lg:aspect-auto lg:min-h-[300px]">
-          <MapaInteractivo lat={lat} lng={lng} nombre={nombre} idioma={idioma}>
+        <div className="relative flex aspect-[5/3] overflow-hidden lg:aspect-auto lg:min-h-[300px]">
+          <MapaGoogle config={config} idioma={idioma} textoBoton={tx.verMapa} className="min-h-full">
             <a href={google} target="_blank" rel="noopener" className="absolute inset-0 block">
               <Image
                 src={mapa}
@@ -52,9 +52,9 @@ export async function MapaPie({ nombre, contacto, mapa }: Props) {
                   <circle cx="16" cy="15.5" r="6" fill="var(--color-superficie)" />
                 </svg>
               </span>
-              <span className="absolute right-2 bottom-2 rounded bg-superficie/90 px-1.5 py-0.5 text-[11px] text-texto-suave">© OpenStreetMap</span>
+              <span className="absolute right-2 bottom-9 rounded bg-superficie/90 px-1.5 py-0.5 text-[11px] text-texto-suave">© OpenStreetMap</span>
             </a>
-          </MapaInteractivo>
+          </MapaGoogle>
         </div>
         <div className="flex flex-col justify-center gap-4 p-[clamp(20px,3vw,32px)]">
           <p className="font-titulo text-xl leading-[1.25] font-medium">
