@@ -11,25 +11,27 @@ import { Resenas } from "@/components/secciones/Resenas";
 import { Servicios } from "@/components/secciones/Servicios";
 import { PreguntasFrecuentes, Zonas } from "@/components/secciones/ZonasPreguntas";
 import { anioActual } from "@/lib/anio";
+import { PASOS_PROYECTO_CA } from "@/lib/diccionario";
+import { contexto } from "@/lib/idioma";
 import { mensajeInicio } from "@/lib/mensajes";
-import config from "@/site.config";
 
 /**
  * Inicio (encargo §6, orden de proyecto): hero collage, obras del barrio, «El taller» (estrella),
  * servicios, proceso, garantías, el tablón de reseñas, configurador, zonas, preguntas y CTA final.
  */
 export default async function Page() {
+  const { idioma, tx, config } = await contexto();
   const { negocio, contacto } = config;
-  const mensaje = mensajeInicio(contacto);
+  const mensaje = mensajeInicio(contacto, idioma);
   const anio = await anioActual();
   const fotoB = config.imagenesHero[1] ?? config.trabajos[0]?.imagenes[0];
   return (
     <>
       <HeroCollage negocio={negocio} contacto={contacto} valoracion={config.valoracion} fotoA={config.imagenesHero[0]} fotoB={fotoB} mensaje={mensaje} />
-      <Obras trabajos={config.trabajos} galeria={config.galeria} modo="inicio" antetitulo="Obras recientes" titulo="Lo último que ha salido del taller" />
+      <Obras trabajos={config.trabajos} galeria={config.galeria} modo="inicio" antetitulo={tx.obrasRecientes} titulo={tx.loUltimo} />
       <ElTaller config={config} anioActual={anio} mensaje={mensaje} modo="inicio" />
       <Servicios servicios={config.servicios} conCabecera />
-      <Proceso pasos={pasosProceso(config.proceso, "proyecto")} />
+      <Proceso pasos={pasosProceso(config.proceso, idioma === "ca" ? PASOS_PROYECTO_CA : "proyecto")} />
       <Garantias garantias={config.garantias} contacto={contacto} mensaje={mensaje} sobreAlterna />
       <Resenas
         resenas={config.resenas}

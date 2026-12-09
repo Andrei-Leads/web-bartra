@@ -2,6 +2,7 @@ import Image from "next/image";
 import { direccionLinea, urlComoLlegar, type SiteConfig } from "@andrei-leads/core";
 
 import { MapaInteractivo } from "@/components/cliente/MapaInteractivo";
+import { contexto } from "@/lib/idioma";
 
 type Props = {
   nombre: string;
@@ -19,9 +20,10 @@ const PRINCIPAL = `${BASE} border-primario bg-primario text-sobre-primario hover
  * peticiones a terceros al cargar) con una chincheta en el punto exacto y botones para abrirlo en la
  * app de mapas del visitante. Tocar el mapa abre la ficha de Google.
  */
-export function MapaPie({ nombre, contacto, mapa }: Props) {
+export async function MapaPie({ nombre, contacto, mapa }: Props) {
   const { coordenadas, direccion, fichaGoogle } = contacto;
   if (!coordenadas) return null;
+  const { idioma, tx } = await contexto();
   const { lat, lng } = coordenadas;
   const google = fichaGoogle ?? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
   const apple = `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(nombre)}`;
@@ -29,15 +31,15 @@ export function MapaPie({ nombre, contacto, mapa }: Props) {
   return (
     <section aria-labelledby="titulo-mapa" className="mx-auto mt-10 max-w-[1180px]">
       <h2 id="titulo-mapa" className="mb-3 text-[13px] font-semibold tracking-[0.08em] text-texto-suave uppercase">
-        Dónde estamos
+        {tx.dondeEstamos}
       </h2>
       <div className="grid overflow-hidden rounded-tarjeta bg-superficie lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="relative aspect-[5/3] overflow-hidden lg:aspect-auto lg:min-h-[300px]">
-          <MapaInteractivo lat={lat} lng={lng} nombre={nombre}>
+          <MapaInteractivo lat={lat} lng={lng} nombre={nombre} idioma={idioma}>
             <a href={google} target="_blank" rel="noopener" className="absolute inset-0 block">
               <Image
                 src={mapa}
-                alt={`Mapa: ${nombre} en ${direccionLinea(direccion)}`}
+                alt={`${tx.mapa}: ${nombre} ${tx.en} ${direccionLinea(direccion)}`}
                 fill
                 sizes="(min-width: 1024px) 780px, 100vw"
                 quality={90}
@@ -64,7 +66,7 @@ export function MapaPie({ nombre, contacto, mapa }: Props) {
           </p>
           <div className="flex flex-wrap gap-2">
             <a href={urlComoLlegar(contacto)} target="_blank" rel="noopener" className={PRINCIPAL}>
-              Cómo llegar
+              {tx.comoLlegar}
             </a>
             <a href={google} target="_blank" rel="noopener" className={BOTON}>
               Google Maps

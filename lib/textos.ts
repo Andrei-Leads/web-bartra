@@ -1,3 +1,4 @@
+import { textosDe, type Idioma } from "@/lib/diccionario";
 import { etiquetaOrigen, mediaVisible, type Imagen, type SiteConfig, type Trabajo } from "@andrei-leads/core";
 
 /** Sello de cifra: la cifra en display y una línea de texto debajo. */
@@ -10,28 +11,31 @@ export type Sello = { cifra: string; linea: string; estrella?: boolean };
 export function sellos(
   config: Pick<SiteConfig, "negocio" | "valoracion" | "zonas"> & { empresa: Pick<SiteConfig["empresa"], "equipo"> },
   anioActual: number,
+  idioma: Idioma = "es",
 ): Sello[] {
+  const tx = textosDe(idioma);
   const lista: Sello[] = [];
   const { anioFundacion } = config.negocio;
   if (anioFundacion && anioActual - anioFundacion > 0) {
     const n = anioActual - anioFundacion;
-    lista.push({ cifra: String(n), linea: n === 1 ? "año de taller" : "años de taller" });
+    lista.push({ cifra: String(n), linea: n === 1 ? tx.anioTaller : tx.aniosTaller });
   }
-  if (config.empresa.equipo.length >= 2) lista.push({ cifra: String(config.empresa.equipo.length), linea: "personas en el taller" });
-  if (config.valoracion) lista.push({ cifra: mediaVisible(config.valoracion.media), linea: `${totalResenas(config.valoracion.total)} en Google`, estrella: true });
-  if (config.zonas.length > 0) lista.push({ cifra: String(config.zonas.length), linea: config.zonas.length === 1 ? "municipio" : "municipios" });
+  if (config.empresa.equipo.length >= 2) lista.push({ cifra: String(config.empresa.equipo.length), linea: tx.personasTaller });
+  if (config.valoracion) lista.push({ cifra: mediaVisible(config.valoracion.media), linea: `${totalResenas(config.valoracion.total, idioma)} ${tx.enGoogle}`, estrella: true });
+  if (config.zonas.length > 0) lista.push({ cifra: String(config.zonas.length), linea: config.zonas.length === 1 ? tx.municipio : tx.municipios });
   return lista;
 }
 
 /** «112 reseñas» / «1 reseña». */
-export function totalResenas(total: number): string {
-  return `${total.toLocaleString("es-ES")} ${total === 1 ? "reseña" : "reseñas"}`;
+export function totalResenas(total: number, idioma: Idioma = "es"): string {
+  const tx = textosDe(idioma);
+  return `${total.toLocaleString(tx.locale)} ${total === 1 ? tx.resena : tx.resenas}`;
 }
 
 /** Sello C del collage (encargo §5): «Desde {año}»; si no, la valoración; si no, nada. */
-export function selloHero(config: { negocio: Pick<SiteConfig["negocio"], "anioFundacion">; valoracion?: SiteConfig["valoracion"] }): { antes?: string; cifra: string; despues?: string } | undefined {
-  if (config.negocio.anioFundacion) return { antes: "Desde", cifra: String(config.negocio.anioFundacion) };
-  if (config.valoracion) return { cifra: mediaVisible(config.valoracion.media), despues: totalResenas(config.valoracion.total) };
+export function selloHero(config: { negocio: Pick<SiteConfig["negocio"], "anioFundacion">; valoracion?: SiteConfig["valoracion"] }, idioma: Idioma = "es"): { antes?: string; cifra: string; despues?: string } | undefined {
+  if (config.negocio.anioFundacion) return { antes: textosDe(idioma).desde, cifra: String(config.negocio.anioFundacion) };
+  if (config.valoracion) return { cifra: mediaVisible(config.valoracion.media), despues: totalResenas(config.valoracion.total, idioma) };
   return undefined;
 }
 

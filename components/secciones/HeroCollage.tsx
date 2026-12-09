@@ -2,6 +2,7 @@ import { mediaVisible, type Imagen, type SiteConfig } from "@andrei-leads/core";
 
 import { Pareja } from "@/components/Botones";
 import { Foto } from "@/components/base/Foto";
+import { contexto } from "@/lib/idioma";
 import { pieConjunto, selloHero, totalResenas } from "@/lib/textos";
 
 type Props = {
@@ -22,8 +23,9 @@ type Props = {
  * (5/12) y collage (7/12) de 560 px. Nada se anima aquí (h1, fotos, botones y sello C).
  * Sin fotos, el collage es tipográfico: tres guijarros de color con la inicial (decorativo).
  */
-export function HeroCollage({ negocio, contacto, valoracion, fotoA, fotoB, mensaje }: Props) {
-  const sello = selloHero({ negocio, valoracion });
+export async function HeroCollage({ negocio, contacto, valoracion, fotoA, fotoB, mensaje }: Props) {
+  const { idioma, tx } = await contexto();
+  const sello = selloHero({ negocio, valoracion }, idioma);
   const pie = fotoA ? pieConjunto(fotoB ? [fotoA, fotoB] : [fotoA]) : undefined;
   const descripcion = <p className="max-w-[34ch] text-texto-suave text-pretty">{negocio.descripcionCorta}</p>;
 
@@ -33,7 +35,7 @@ export function HeroCollage({ negocio, contacto, valoracion, fotoA, fotoB, mensa
       <div className="relative mx-auto grid max-w-[1180px] items-center gap-[clamp(28px,5vw,72px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-3.5 lg:gap-[22px]">
           <h1 id="titulo-inicio" className="font-titulo text-h1-hero leading-[1.02] font-medium tracking-[-0.02em] text-balance">
-            {negocio.sector} <em className="font-normal text-acento italic">en {contacto.direccion.ciudad}</em>
+            {negocio.sector} <em className="font-normal text-acento italic">{tx.en} {contacto.direccion.ciudad}</em>
           </h1>
           <div className="hidden lg:block">{descripcion}</div>
           {valoracion && (
@@ -45,10 +47,10 @@ export function HeroCollage({ negocio, contacto, valoracion, fotoA, fotoB, mensa
                 ★
               </span>
               <strong className="font-bold">{mediaVisible(valoracion.media)}</strong>
-              <span className="text-texto-suave">· {totalResenas(valoracion.total)} en Google</span>
+              <span className="text-texto-suave">· {totalResenas(valoracion.total, idioma)} {tx.enGoogle}</span>
             </a>
           )}
-          <Pareja contacto={contacto} mensaje={mensaje} textoLlamar="Llamar al taller" grande className="mt-1 lg:mt-2" />
+          <Pareja contacto={contacto} mensaje={mensaje} textoLlamar={tx.llamarAlTaller} grande className="mt-1 lg:mt-2" />
         </div>
 
         <div>

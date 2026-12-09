@@ -2,6 +2,7 @@ import Link from "next/link";
 import { etiquetaOrigen, type SiteConfig, type Trabajo } from "@andrei-leads/core";
 
 import { Foto } from "@/components/base/Foto";
+import { contexto } from "@/lib/idioma";
 import { metaTrabajo, pieConjunto } from "@/lib/textos";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,8 @@ type Props = {
  * origen, el título y «{ubicacion} · {anio} · {duracion}» (cada dato que falta desaparece con su
  * separador). Sin trabajos, la galería en mosaico con radio de 32 px. Sin nada, no se pinta.
  */
-export function Obras({ trabajos, galeria = [], modo, antetitulo, titulo }: Props) {
+export async function Obras({ trabajos, galeria = [], modo, antetitulo, titulo }: Props) {
+  const { tx } = await contexto();
   // Sin título de sección (/trabajos), las tarjetas cuelgan del h1 de la página: h2.
   const Titulo = titulo ? "h3" : "h2";
   const conTrabajos = trabajos.length > 0;
@@ -33,7 +35,7 @@ export function Obras({ trabajos, galeria = [], modo, antetitulo, titulo }: Prop
     <section
       id={modo === "inicio" ? "obras" : undefined}
       aria-labelledby={titulo ? "titulo-obras" : undefined}
-      aria-label={titulo ? undefined : "Obras"}
+      aria-label={titulo ? undefined : tx.obras}
       className={cn("contenedor", modo === "inicio" ? "py-[clamp(56px,8vw,112px)]" : "pb-[clamp(56px,7vw,96px)]")}
     >
       {titulo && (
@@ -46,7 +48,7 @@ export function Obras({ trabajos, galeria = [], modo, antetitulo, titulo }: Prop
           </div>
           {modo === "inicio" && (
             <Link href="/trabajos" className="enlace">
-              {conTrabajos ? "Ver todas las obras" : "Ver todas las fotos"}&nbsp;→
+              {(conTrabajos ? tx.verTodasObras : tx.verTodasFotos).replace(" →", "")}&nbsp;→
             </Link>
           )}
         </div>

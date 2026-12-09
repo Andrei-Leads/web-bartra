@@ -14,6 +14,10 @@ type Props = {
   pie?: ReactNode;
   className?: string;
   claseBoton?: string;
+  inicio?: string;
+  cerrar?: string;
+  etiqueta?: string;
+  principal?: string;
 };
 
 /**
@@ -21,7 +25,7 @@ type Props = {
  * con enlaces grandes en Jost y «Cerrar» a todo el ancho. API `popover` nativa: abre y cierra sin
  * JavaScript, con Esc o al tocar fuera. Animación (240 ms) en globals.css (`.menu-hoja`).
  */
-export function MenuPopover({ enlaces, id = "menu", texto = "Menú", pie, className, claseBoton }: Props) {
+export function MenuPopover({ enlaces, id = "menu", texto = "Menú", pie, className, claseBoton, inicio = "Inicio", cerrar = "Cerrar", etiqueta = "Menú", principal = "Principal" }: Props) {
   return (
     <>
       <button
@@ -38,13 +42,13 @@ export function MenuPopover({ enlaces, id = "menu", texto = "Menú", pie, classN
         id={id}
         popover="auto"
         role="dialog"
-        aria-label="Menú"
+        aria-label={etiqueta}
         className={cn("menu-hoja rounded-t-[32px] bg-superficie px-6 pt-3.5 pb-[calc(28px+env(safe-area-inset-bottom))] text-texto", className)}
       >
         <div aria-hidden="true" className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-borde" />
-        <nav aria-label="Principal">
+        <nav aria-label={principal}>
           <ul>
-            {[{ href: "/", texto: "Inicio" }, ...enlaces].map((e) => (
+            {[{ href: "/", texto: inicio }, ...enlaces].map((e) => (
               <li key={e.href} className="border-b-[1.5px] border-dashed border-borde">
                 <Link href={e.href} className="flex min-h-14 items-center font-titulo text-[28px] leading-tight font-medium no-underline">
                   {e.texto}
@@ -60,7 +64,7 @@ export function MenuPopover({ enlaces, id = "menu", texto = "Menú", pie, classN
           popoverTargetAction="hide"
           className="boton boton-tierra mt-4 w-full"
         >
-          Cerrar
+          {cerrar}
         </button>
       </div>
     </>

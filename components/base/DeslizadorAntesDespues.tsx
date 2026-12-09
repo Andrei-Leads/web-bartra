@@ -14,7 +14,17 @@ const sinSuscripcion = () => () => {};
  * `<input type="range">` invisible a toda la superficie (teclado y lector de pantalla nativos; el
  * foco se ve en el contenedor, `.comparador:has(input:focus-visible)`). Solo guarda la posición.
  */
-export function DeslizadorAntesDespues({ children, className }: { children: ReactNode; className?: string }) {
+export function DeslizadorAntesDespues({
+  children,
+  className,
+  etiqueta = "Comparar antes y después",
+  palabraAntes = "antes",
+}: {
+  children: ReactNode;
+  className?: string;
+  etiqueta?: string;
+  palabraAntes?: string;
+}) {
   const activo = useSyncExternalStore(sinSuscripcion, () => true, () => false);
   const [posicion, setPosicion] = useState(50);
 
@@ -44,8 +54,8 @@ export function DeslizadorAntesDespues({ children, className }: { children: Reac
             max={100}
             value={posicion}
             onChange={(e) => setPosicion(Number(e.target.value))}
-            aria-label="Comparar antes y después"
-            aria-valuetext={`${posicion} % antes`}
+            aria-label={etiqueta}
+            aria-valuetext={`${posicion} % ${palabraAntes}`}
             className="absolute inset-0 z-[5] m-0 size-full cursor-ew-resize opacity-0"
           />
         </>

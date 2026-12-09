@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BotonLlamada, BotonWhatsApp, telefonoVisible, type Ancla, type Imagen } from "@andrei-leads/core";
 
 import { MenuPopover } from "@/components/base/MenuPopover";
+import { SelectorIdioma } from "@/components/cliente/SelectorIdioma";
+import { textosDe, type Idioma } from "@/lib/diccionario";
 import { IconoTelefono, IconoWhatsApp } from "@/components/Iconos";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +15,7 @@ type Props = {
   whatsapp?: string;
   mensaje: string;
   enlaces: readonly Ancla[];
+  idioma: Idioma;
 };
 
 /**
@@ -22,7 +25,8 @@ type Props = {
  * WhatsApp con icono y «Llamar · {teléfono}».
  * Nombre de más de 22 caracteres: 15 px en 2 líneas; de más de 36, 13 px y «Menú» solo con icono.
  */
-export function Cabecera({ nombre, logo, telefono, whatsapp, mensaje, enlaces }: Props) {
+export function Cabecera({ nombre, logo, telefono, whatsapp, mensaje, enlaces, idioma }: Props) {
+  const tx = textosDe(idioma);
   const largo = nombre.length > 22;
   const muyLargo = nombre.length > 36;
   return (
@@ -40,13 +44,15 @@ export function Cabecera({ nombre, logo, telefono, whatsapp, mensaje, enlaces }:
         </span>
       </Link>
 
-      <nav aria-label="Principal" className="ms-auto hidden gap-7 text-base font-medium lg:flex">
+      <nav aria-label={tx.principal} className="ms-auto hidden gap-7 text-base font-medium lg:flex">
         {enlaces.map((e) => (
           <Link key={e.href} href={e.href} className="border-b-2 border-transparent py-1.5 no-underline hover:border-texto">
             {e.texto}
           </Link>
         ))}
       </nav>
+
+      <SelectorIdioma actual={idioma} etiqueta={tx.idiomaEtiqueta} className="hidden lg:ms-6 lg:inline-flex" />
 
       <div className="ms-auto flex flex-none items-center gap-2 lg:ms-6 lg:gap-2.5">
         {whatsapp && (
@@ -58,21 +64,26 @@ export function Cabecera({ nombre, logo, telefono, whatsapp, mensaje, enlaces }:
         <BotonLlamada telefono={telefono} className="boton boton-cabecera boton-tierra">
           <IconoTelefono tamano={16} />
           <span className="lg:hidden">
-            Llamar<span className="sr-only"> al {telefonoVisible(telefono)}</span>
+            {tx.llamar}<span className="sr-only"> {tx.al} {telefonoVisible(telefono)}</span>
           </span>
-          <span className="hidden lg:inline">Llamar ·&nbsp;{telefonoVisible(telefono)}</span>
+          <span className="hidden lg:inline">{tx.llamar} ·&nbsp;{telefonoVisible(telefono)}</span>
         </BotonLlamada>
         <MenuPopover
           enlaces={enlaces}
           claseBoton="lg:hidden"
+          inicio={tx.inicio}
+          cerrar={tx.cerrar}
+          etiqueta={tx.menu}
+          principal={tx.principal}
+          pie={<SelectorIdioma actual={idioma} etiqueta={tx.idiomaEtiqueta} />}
           texto={
             muyLargo ? (
               <>
                 <span aria-hidden="true" className="text-lg leading-none">☰</span>
-                <span className="sr-only">Menú</span>
+                <span className="sr-only">{tx.menu}</span>
               </>
             ) : (
-              "Menú"
+              tx.menu
             )
           }
         />

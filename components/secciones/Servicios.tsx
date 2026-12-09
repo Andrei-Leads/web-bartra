@@ -2,6 +2,7 @@ import Link from "next/link";
 import { etiquetaOrigen, precioDesde, type Servicio } from "@andrei-leads/core";
 
 import { Foto } from "@/components/base/Foto";
+import { contexto } from "@/lib/idioma";
 
 type Props = {
   servicios: readonly Servicio[];
@@ -14,21 +15,22 @@ type Props = {
  * `primario-suave` con la inicial en un guijarro de trazo. En móvil, 2 columnas sin descripción.
  * «DESDE» solo si `precioDesde` empieza por «desde».
  */
-export function Servicios({ servicios, conCabecera }: Props) {
+export async function Servicios({ servicios, conCabecera }: Props) {
+  const { tx } = await contexto();
   // Sin cabecera propia (/servicios), las tarjetas cuelgan del h1 de la página: h2.
   const Titulo = conCabecera ? "h3" : "h2";
   return (
     <section
       id={conCabecera ? "servicios" : undefined}
       aria-labelledby={conCabecera ? "titulo-servicios" : undefined}
-      aria-label={conCabecera ? undefined : "Lista de servicios"}
+      aria-label={conCabecera ? undefined : tx.listaServicios}
       className={conCabecera ? "contenedor seccion" : "contenedor pb-[clamp(56px,7vw,96px)]"}
     >
       {conCabecera && (
         <div className="mb-[clamp(28px,4vw,48px)] flex flex-col gap-3">
-          <p className="antetitulo">Servicios</p>
+          <p className="antetitulo">{tx.servicios}</p>
           <h2 id="titulo-servicios" className="h2">
-            Lo que hacemos en el taller
+            {tx.loQueHacemos}
           </h2>
         </div>
       )}
@@ -54,11 +56,11 @@ export function Servicios({ servicios, conCabecera }: Props) {
                 <p className="hidden text-base leading-[1.55] text-texto-suave text-pretty lg:block">{s.descripcion}</p>
                 {precio && (
                   <p className="text-[15px]">
-                    {precio.desde && <span className="me-1 text-xs font-semibold tracking-[0.08em] text-texto-suave uppercase">Desde</span>}
+                    {precio.desde && <span className="me-1 text-xs font-semibold tracking-[0.08em] text-texto-suave uppercase">{tx.desde}</span>}
                     <strong className="font-semibold">{precio.importe}</strong>
                   </p>
                 )}
-                <span className="mt-auto text-[15px] font-semibold text-primario-tinta">Ver servicio&nbsp;→</span>
+                <span className="mt-auto text-[15px] font-semibold text-primario-tinta">{tx.verServicio.replace(" →", "")}&nbsp;→</span>
               </Link>
             </li>
           );

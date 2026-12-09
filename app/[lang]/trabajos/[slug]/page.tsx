@@ -8,9 +8,10 @@ import { AntesDespues } from "@/components/base/AntesDespues";
 import { Foto } from "@/components/base/Foto";
 import { Migas } from "@/components/base/Migas";
 import { CtaFinal } from "@/components/secciones/CtaFinal";
+import { contexto } from "@/lib/idioma";
 import { mensajeDeTrabajo } from "@/lib/mensajes";
 import { pieConjunto } from "@/lib/textos";
-import config from "@/site.config";
+import config from "@/site.config"; // solo para los slugs (iguales en los dos idiomas)
 
 // Un slug que no está en generateStaticParams se genera en la primera visita. Sin esto,
 // partialPrefetching sirve antes el App Shell con 200 y el 404 solo llega a la segunda.
@@ -21,8 +22,9 @@ export function generateStaticParams() {
   return parametrosTrabajos(config);
 }
 
-export async function generateMetadata({ params }: PageProps<"/trabajos/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/trabajos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { config } = await contexto();
   return metadatosTrabajo(config, slug);
 }
 
@@ -31,21 +33,22 @@ export async function generateMetadata({ params }: PageProps<"/trabajos/[slug]">
  * de «después»), datos en chips de arcilla, descripción, `contenido`, testimonio con comillas, el
  * enlace al servicio, «Quiero algo parecido» y más fotos. Cada chip vacío desaparece.
  */
-export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
+export default async function Page({ params }: PageProps<"/[lang]/trabajos/[slug]">) {
   const { slug } = await params;
+  const { idioma, tx, config } = await contexto();
   const trabajo = buscarTrabajo(config, slug);
   if (!trabajo) notFound();
 
   const { contacto } = config;
-  const mensaje = mensajeDeTrabajo(trabajo);
+  const mensaje = mensajeDeTrabajo(trabajo, idioma);
   const servicio = servicioDelTrabajo(config.servicios, trabajo);
   const [foto, ...fotos] = trabajo.imagenes;
   const datos = [
-    ["Dónde", trabajo.ubicacion],
-    ["Año", trabajo.anio && String(trabajo.anio)],
-    ["Tamaño", trabajo.superficie],
-    ["Plazo", trabajo.duracion],
-    ["Precio", trabajo.precio],
+    [tx.donde, trabajo.ubicacion],
+    [tx.anioCampo, trabajo.anio && String(trabajo.anio)],
+    [tx.tamano, trabajo.superficie],
+    [tx.plazo, trabajo.duracion],
+    [tx.precio, trabajo.precio],
   ].filter((d): d is [string, string] => !!d[1]);
   const pieAntes = trabajo.antes && pieConjunto([foto, trabajo.antes]);
 
@@ -54,14 +57,14 @@ export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
       <article className="mx-auto flex max-w-[calc(1000px+2*clamp(20px,5vw,56px))] flex-col gap-[22px] px-[clamp(20px,5vw,56px)] pt-[clamp(28px,4vw,48px)] pb-[clamp(56px,7vw,96px)]">
         <Migas
           migas={[
-            { href: "/", texto: "Inicio" },
-            { href: "/trabajos", texto: "Obras" },
+            { href: "/", texto: tx.inicio },
+            { href: "/trabajos", texto: tx.obras },
             { href: `/trabajos/${trabajo.slug}`, texto: trabajo.titulo },
           ]}
         />
         <h1 className="font-titulo text-[clamp(2.25rem,1.6rem+3vw,4.25rem)] leading-[1.02] font-medium tracking-[-0.02em] text-balance">{trabajo.titulo}</h1>
         {datos.length > 0 && (
-          <ul aria-label="Datos de la obra" className="flex flex-wrap gap-2">
+          <ul aria-label={tx.datosObra} className="flex flex-wrap gap-2">
             {datos.map(([k, v]) => (
               <li key={k} className="rounded-chip bg-alterna px-3.5 py-1.5 text-[15px] leading-[1.3]">
                 <span className="text-texto-suave">{k}</span> <strong className="font-semibold">{v}</strong>
@@ -76,7 +79,7 @@ export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
             <figcaption className="pie-foto mt-2.5">
               {pieAntes}
               <span className="[@media(scripting:none)]:hidden">
-                {pieAntes ? " · " : ""}Arrastra para comparar antes y después
+                {pieAntes ? " · " : ""}{tx.arrastra}
               </span>
             </figcaption>
           </figure>
@@ -94,7 +97,7 @@ export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
             ))}
             {servicio && (
               <Link href={`/servicios/${servicio.slug}`} className="enlace self-start text-primario-tinta">
-                Servicio: {servicio.titulo}&nbsp;→
+                {tx.servicio}: {servicio.titulo}&nbsp;→
               </Link>
             )}
           </div>
@@ -110,7 +113,7 @@ export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
         </div>
 
         {fotos.length > 0 && (
-          <ul aria-label="Más fotos de la obra" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-5">
+          <ul aria-label={tx.masFotosObra} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-5">
             {fotos.map((f) => (
               <li key={f.src}>
                 <Foto imagen={f} proporcion="4/3" sizes="(min-width: 1024px) 480px, calc(100vw - 40px)" />
@@ -121,12 +124,12 @@ export default async function Page({ params }: PageProps<"/trabajos/[slug]">) {
 
         <section aria-labelledby="titulo-parecido" className="sobre-alterna mt-5 flex flex-wrap items-center justify-between gap-5 rounded-tarjeta bg-alterna p-[clamp(24px,4vw,40px)]">
           <h2 id="titulo-parecido" className="font-titulo text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] leading-[1.1] font-medium">
-            Quiero algo parecido
+            {tx.quieroParecido}
           </h2>
-          <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp="Pedir algo parecido" textoLlamar="Llamar al taller" className="max-lg:w-full" />
+          <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp={tx.pedirParecido} textoLlamar={tx.llamarAlTaller} className="max-lg:w-full" />
         </section>
       </article>
-      <CtaFinal contacto={contacto} mensaje={mensaje} textoWhatsapp="Quiero algo parecido" />
+      <CtaFinal contacto={contacto} mensaje={mensaje} textoWhatsapp={tx.quieroParecido} />
     </>
   );
 }

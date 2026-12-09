@@ -8,12 +8,15 @@ import { ElTaller } from "@/components/secciones/ElTaller";
 import { Garantias } from "@/components/secciones/Garantias";
 import { Zonas } from "@/components/secciones/ZonasPreguntas";
 import { anioActual } from "@/lib/anio";
+import { contexto } from "@/lib/idioma";
 import { mensajeInicio } from "@/lib/mensajes";
 import { pieConjunto } from "@/lib/textos";
 import { cn } from "@/lib/utils";
-import config from "@/site.config";
 
-export const metadata: Metadata = metadatosPagina(config, { ruta: "/empresa", titulo: "El taller" });
+export async function generateMetadata(): Promise<Metadata> {
+  const { tx, config } = await contexto();
+  return metadatosPagina(config, { ruta: "/empresa", titulo: tx.elTaller });
+}
 
 const PROPORCIONES = ["3/2", "4/5", "3/2"] as const;
 
@@ -23,8 +26,9 @@ const PROPORCIONES = ["3/2", "4/5", "3/2"] as const;
  * del taller en collage orgánico; garantías, zonas y CTA. Con todo vacío: descripción, zonas y CTA.
  */
 export default async function Page() {
+  const { idioma, tx, config } = await contexto();
   const { negocio, contacto, empresa } = config;
-  const mensaje = mensajeInicio(contacto);
+  const mensaje = mensajeInicio(contacto, idioma);
   const anio = await anioActual();
   const desde = negocio.anioFundacion;
   const anios = desde ? anio - desde : 0;
@@ -34,10 +38,10 @@ export default async function Page() {
     <>
       <CabeceraPagina
         migas={[
-          { href: "/", texto: "Inicio" },
-          { href: "/empresa", texto: "El taller" },
+          { href: "/", texto: tx.inicio },
+          { href: "/empresa", texto: tx.elTaller },
         ]}
-        titulo="El taller"
+        titulo={tx.elTaller}
         entradilla={negocio.descripcionCorta}
       />
       <ElTaller config={config} anioActual={anio} mensaje={mensaje} modo="empresa" />
@@ -47,7 +51,7 @@ export default async function Page() {
           {desde && anios > 0 && (
             <section aria-labelledby="titulo-anios" className="flex flex-col gap-[22px]">
               <h2 id="titulo-anios" className="h2">
-                {anios} {anios === 1 ? "año" : "años"} en el mismo oficio
+                {anios} {anios === 1 ? tx.anio : tx.anios} {tx.enElMismoOficio}
               </h2>
               <div className="relative flex items-start justify-between gap-4 pt-3">
                 <svg aria-hidden="true" viewBox="0 0 1000 60" preserveAspectRatio="none" className="absolute inset-x-7 top-5 h-12 w-[calc(100%-56px)]">
@@ -56,18 +60,18 @@ export default async function Page() {
                 <p className="relative flex flex-col items-start gap-2.5">
                   <span aria-hidden="true" className="h-[52px] w-14 rounded-guijarro-1 bg-primario" />
                   <strong className="font-titulo text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-none font-medium">{desde}</strong>
-                  <span className="text-base text-texto-suave">Se abre el taller</span>
+                  <span className="text-base text-texto-suave">{tx.seAbreElTaller}</span>
                 </p>
                 <p className="relative flex flex-col items-end gap-2.5 text-right">
                   <span aria-hidden="true" className="h-[52px] w-14 rounded-guijarro-2 bg-acento" />
                   <strong className="font-titulo text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-none font-medium">{anio}</strong>
-                  <span className="text-base text-texto-suave">Hoy</span>
+                  <span className="text-base text-texto-suave">{tx.hoy}</span>
                 </p>
               </div>
             </section>
           )}
           {empresa.imagenes.length > 0 && (
-            <section aria-label="Fotos del taller">
+            <section aria-label={tx.fotosDelTaller}>
               <ul className="grid items-end gap-5 lg:grid-cols-[1.2fr_0.8fr_1.2fr]">
                 {empresa.imagenes.map((f, i) => (
                   <li key={f.src} data-aparecer>

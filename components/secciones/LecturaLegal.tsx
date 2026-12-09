@@ -1,17 +1,19 @@
 import type { ReactNode } from "react";
 
 import { Migas } from "@/components/base/Migas";
+import { contexto } from "@/lib/idioma";
 
 /**
  * Envoltorio de las legales (encargo §7): columna de 68 caracteres sobre `superficie`. El `h1` lo
  * pone core (estilado desde `.lectura-legal h1`); aquí solo van las migas.
  */
-export function LecturaLegal({ ruta, texto, children }: { ruta: string; texto: string; children: ReactNode }) {
+export async function LecturaLegal({ ruta, texto, children }: { ruta: string; texto: string; children: ReactNode }) {
+  const { tx } = await contexto();
   return (
     <div className="px-[clamp(12px,4vw,56px)] pt-[clamp(28px,4vw,48px)] pb-[clamp(56px,7vw,96px)]">
       <Migas
         migas={[
-          { href: "/", texto: "Inicio" },
+          { href: "/", texto: tx.inicio },
           { href: ruta, texto },
         ]}
         className="mx-auto mb-6 max-w-[calc(68ch+96px)] px-2"

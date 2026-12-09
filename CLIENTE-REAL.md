@@ -77,3 +77,10 @@ Todo el archivo es de «Serralleria Bosch Ribalta», un negocio inventado de Bad
 - [ ] El collage del hero se ve bien con las fotos reales (sujeto centrado en las máscaras de guijarro).
 - [ ] La vista previa de la home en WhatsApp muestra la foto real del taller.
 - [ ] `grep -rn "ejemplo\|ficticio\|Bosch\|origen: \"ia\"" site.config.ts` no devuelve nada.
+
+## Versión en catalán (9-dic-2026)
+
+- Castellano y catalán en la misma URL: el selector ES | CA (cabecera, menú móvil y pie) guarda la cookie `idioma` y `proxy.ts` sirve `app/[lang]` como `/es/…` o `/ca/…`. Sin cookie, castellano.
+- Datos en catalán: `site.config.ca.ts` (misma estructura y slugs que `site.config.ts`). **Si cambias un dato en uno, cámbialo en el otro.**
+- Textos fijos de la web: `lib/diccionario.ts` (ES y CA). Las legales (texto de core) y las reseñas de Google se quedan en castellano a propósito.
+- `/cookies` declara la cookie de idioma (propia, un año, solo si se usa el selector).

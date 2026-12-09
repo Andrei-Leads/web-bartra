@@ -879,6 +879,8 @@ type MapControlsProps = {
   className?: string;
   /** Callback with user coordinates when located */
   onLocate?: (coords: { longitude: number; latitude: number }) => void;
+  /** Accessible labels (web-bartra: castellano / catalán). */
+  labels?: { zoomIn?: string; zoomOut?: string; fullscreen?: string };
 };
 
 const positionClasses = {
@@ -934,6 +936,7 @@ function MapControls({
   showFullscreen = false,
   className,
   onLocate,
+  labels,
 }: MapControlsProps) {
   const { map } = useMap();
   const [waitingForLocation, setWaitingForLocation] = useState(false);
@@ -997,10 +1000,10 @@ function MapControls({
     >
       {showZoom && (
         <ControlGroup>
-          <ControlButton onClick={handleZoomIn} label="Zoom in">
+          <ControlButton onClick={handleZoomIn} label={labels?.zoomIn ?? "Zoom in"}>
             <Plus className="size-4" />
           </ControlButton>
-          <ControlButton onClick={handleZoomOut} label="Zoom out">
+          <ControlButton onClick={handleZoomOut} label={labels?.zoomOut ?? "Zoom out"}>
             <Minus className="size-4" />
           </ControlButton>
         </ControlGroup>
@@ -1027,7 +1030,7 @@ function MapControls({
       )}
       {showFullscreen && (
         <ControlGroup>
-          <ControlButton onClick={handleFullscreen} label="Toggle fullscreen">
+          <ControlButton onClick={handleFullscreen} label={labels?.fullscreen ?? "Toggle fullscreen"}>
             <Maximize className="size-4" />
           </ControlButton>
         </ControlGroup>
