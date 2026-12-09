@@ -1,6 +1,7 @@
 import type { SiteConfig } from "@andrei-leads/core";
 
 import { Pareja } from "@/components/Botones";
+import { contexto } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -14,15 +15,16 @@ type Props = {
 const GUIJARROS = ["rounded-guijarro-1", "rounded-guijarro-2", "rounded-guijarro-3", "rounded-guijarro-4"];
 
 /** Garantías (encargo §6.7): lista con viñetas de guijarro y la pareja de CTAs. Sin datos, fuera. */
-export function Garantias({ garantias, contacto, mensaje, sobreAlterna }: Props) {
+export async function Garantias({ garantias, contacto, mensaje, sobreAlterna }: Props) {
   if (garantias.length === 0) return null;
+  const { tx } = await contexto();
   return (
     <section aria-labelledby="titulo-garantias" className={cn("seccion", sobreAlterna && "sobre-alterna bg-alterna")}>
       <div className="contenedor grid items-start gap-[clamp(32px,5vw,72px)] lg:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <p className="antetitulo">Garantías</p>
+          <p className="antetitulo">{tx.garantias}</p>
           <h2 id="titulo-garantias" className="h2">
-            Nuestras garantías
+            {tx.nuestrasGarantias}
           </h2>
         </div>
         <div className="flex flex-col gap-8">

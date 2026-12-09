@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { Paso } from "@andrei-leads/core";
 
+import { contexto } from "@/lib/idioma";
+
 type Props = { pasos: readonly Paso[] };
 
 /**
@@ -8,15 +10,16 @@ type Props = { pasos: readonly Paso[] };
  * curva suave que sale y llega a la altura del centro de los círculos (alterna arriba y abajo); en
  * móvil, una línea vertical por el centro de los círculos. Ninguna sobra tras el último paso. Sobre `alterna`, con radios grandes arriba (empalma con las garantías).
  */
-export function Proceso({ pasos }: Props) {
+export async function Proceso({ pasos }: Props) {
   if (pasos.length === 0) return null;
+  const { tx } = await contexto();
   return (
     <section aria-labelledby="titulo-proceso" className="seccion rounded-t-[clamp(36px,6vw,80px)] bg-alterna">
       <div className="contenedor">
         <div className="mb-[clamp(36px,5vw,64px)] flex flex-col gap-3">
-          <p className="antetitulo">Cómo trabajamos</p>
+          <p className="antetitulo">{tx.comoTrabajamos}</p>
           <h2 id="titulo-proceso" className="h2">
-            Así trabajamos, paso a paso
+            {tx.asiTrabajamos}
           </h2>
         </div>
         <div className="relative">
@@ -35,7 +38,7 @@ export function Proceso({ pasos }: Props) {
                 </span>
                 <div className="flex flex-col gap-1 pt-1.5 lg:gap-3.5 lg:pt-0">
                   <h3 className="font-titulo text-[21px] leading-[1.2] font-medium lg:text-[22px] lg:leading-[1.15]">
-                    <span className="sr-only">Paso {i + 1}: </span>
+                    <span className="sr-only">{tx.paso} {i + 1}: </span>
                     {p.titulo}
                   </h3>
                   <p className="text-base leading-[1.5] text-texto-suave lg:leading-[1.55]">{p.texto}</p>

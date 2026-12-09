@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Ancla } from "@andrei-leads/core";
 
+import { contexto } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -13,10 +14,11 @@ type Props = {
  * Pieza base del registro (tal cual, a 15 px como en el diseño). Migas de pan con
  * `aria-current="page"` en la última. Las legales pueden llevarlas: el `<h1>` lo pone core.
  */
-export function Migas({ migas, className }: Props) {
+export async function Migas({ migas, className }: Props) {
   if (migas.length === 0) return null;
+  const { tx } = await contexto();
   return (
-    <nav aria-label="Migas de pan" className={cn("text-[15px] text-texto-suave", className)}>
+    <nav aria-label={tx.migas} className={cn("text-[15px] text-texto-suave", className)}>
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {migas.map((m, i) => {
           const ultima = i === migas.length - 1;

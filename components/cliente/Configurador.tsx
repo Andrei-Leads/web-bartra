@@ -7,6 +7,8 @@ import { BotonWhatsApp } from "@andrei-leads/core";
 // clsx y no cn(): cn arrastra tailwind-merge (~9 KB gzip) al navegador.
 import { clsx } from "clsx";
 
+import { textosDe, type Idioma } from "@/lib/diccionario";
+
 export type OpcionServicio = {
   titulo: string;
   /** El título dentro de una frase («persianas de librillo»), calculado en el servidor. */
@@ -24,10 +26,9 @@ type Props = {
   llamada: ReactNode;
   /** Pie común de las fotos (etiqueta de IA), si alguna tarjeta lleva foto. */
   pieFotos?: string;
+  idioma: Idioma;
 };
 
-const DONDES = ["un piso", "un local o comercio", "una comunidad", "una casa"] as const;
-const CUANDOS = ["esta semana", "este mes", "sin prisa"] as const;
 const GUIJARROS = ["rounded-guijarro-1", "rounded-guijarro-2", "rounded-guijarro-3", "rounded-guijarro-4"];
 const PUNTOS = ["bg-primario-suave", "bg-alterna", "bg-acento-suave"];
 
@@ -38,7 +39,8 @@ const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
  * llegará. Solo compone el `mensaje` de `BotonWhatsApp`: no pide ni guarda datos. Sin JS no se ve
  * (`scripting: none`): la sección de servidor pinta la lista de servicios y el WhatsApp genérico.
  */
-export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }: Props) {
+export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos, idioma }: Props) {
+  const tx = textosDe(idioma);
   const [paso, setPaso] = useState(1);
   const [servicio, setServicio] = useState<OpcionServicio | null>(null);
   const [donde, setDonde] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
 
   const mensaje =
     servicio && donde && cuando
-      ? `Hola, os escribo desde vuestra web. Necesito ${servicio.enFrase} para ${donde}, ${cuando}. ¿Cuándo podéis pasar a verlo?`
+      ? tx.mensajeConfigurador(servicio.enFrase, donde, cuando)
       : "";
   const progreso = paso === 1 ? 0.33 : paso === 2 ? 0.66 : 1;
   const conFoto = servicios.slice(0, 6);
@@ -90,7 +92,7 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
     <div className="[@media(scripting:none)]:hidden">
       <div className="mb-7 flex items-center gap-4">
         <span aria-live="polite" className="flex-none text-[15px] font-semibold">
-          Paso {Math.min(paso, 3)} de 3
+          {tx.pasoDe3(Math.min(paso, 3))}
         </span>
         <div aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-alterna">
           <div className="progreso h-full origin-left rounded-full bg-primario" style={{ transform: `scaleX(${progreso})` }} />
@@ -101,7 +103,7 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
         <fieldset key="p1" className="paso-entra m-0 border-0 p-0">
           <legend className="p-0">
             <span ref={fijarTitulo} tabIndex={-1} className={clsx(leyenda, "block")}>
-              ¿Qué necesitas?
+              {tx.queNecesitas}
             </span>
           </legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
@@ -147,10 +149,10 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
         <fieldset key="p2" className="paso-entra m-0 border-0 p-0">
           <legend className="p-0">
             <span ref={fijarTitulo} tabIndex={-1} className={clsx(leyenda, "block")}>
-              ¿Dónde?
+              {tx.dondePregunta}
             </span>
           </legend>
-          {opciones(DONDES, donde, (t) => {
+          {opciones(tx.dondes, donde, (t) => {
             setDonde(t);
             ir(siguiente({ servicio, donde: t, cuando }));
           })}
@@ -161,10 +163,10 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
         <fieldset key="p3" className="paso-entra m-0 border-0 p-0">
           <legend className="p-0">
             <span ref={fijarTitulo} tabIndex={-1} className={clsx(leyenda, "block")}>
-              ¿Para cuándo?
+              {tx.paraCuando}
             </span>
           </legend>
-          {opciones(CUANDOS, cuando, (t) => {
+          {opciones(tx.cuandos, cuando, (t) => {
             setCuando(t);
             ir(siguiente({ servicio, donde, cuando: t }));
           })}
@@ -175,12 +177,12 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
         <div key="p4" className="paso-entra grid items-start gap-[clamp(20px,4vw,48px)] lg:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h3 ref={fijarTitulo} tabIndex={-1} className="mb-1.5 font-titulo text-[clamp(1.375rem,1.2rem+0.7vw,1.75rem)] font-medium outline-none">
-              Tu mensaje
+              {tx.tuMensaje}
             </h3>
             {[
-              { k: "Qué", v: servicio.titulo, p: 1 },
-              { k: "Dónde", v: mayuscula(donde), p: 2 },
-              { k: "Cuándo", v: mayuscula(cuando), p: 3 },
+              { k: tx.que, v: servicio.titulo, p: 1 },
+              { k: tx.donde, v: mayuscula(donde), p: 2 },
+              { k: tx.cuando, v: mayuscula(cuando), p: 3 },
             ].map((r) => (
               <div key={r.k} className="flex items-center justify-between gap-3 rounded-boton bg-fondo py-2.5 ps-4 pe-2.5">
                 <span className="flex flex-col leading-[1.3]">
@@ -192,21 +194,21 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
                   onClick={() => ir(r.p)}
                   className="min-h-11 rounded-chip border-[1.5px] border-texto px-3.5 text-[15px] font-semibold text-texto"
                 >
-                  Cambiar<span className="sr-only"> {r.k.toLowerCase()}</span>
+                  {tx.cambiar}<span className="sr-only"> {r.k.toLowerCase()}</span>
                 </button>
               </div>
             ))}
           </div>
           <div className="flex flex-col gap-4">
             <p className="rounded-[24px_24px_24px_6px] bg-primario-suave px-[22px] py-5 text-[17px] leading-[1.55]">
-              <span className="mb-1.5 block text-[13px] font-semibold text-texto-suave">Así llegará a {nombre}</span>
+              <span className="mb-1.5 block text-[13px] font-semibold text-texto-suave">{tx.asiLlegara} {nombre}</span>
               {mensaje}
             </p>
             <BotonWhatsApp numero={whatsapp} mensaje={mensaje} className="boton boton-grande boton-guijarro">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
               </svg>
-              {nombre.length <= 24 ? `Enviar a ${nombre}` : "Enviar por WhatsApp"}
+              {nombre.length <= 24 ? `${tx.enviarA} ${nombre}` : tx.enviarWa}
             </BotonWhatsApp>
             {llamada}
           </div>
@@ -219,7 +221,7 @@ export function Configurador({ servicios, nombre, whatsapp, llamada, pieFotos }:
           onClick={() => ir(paso - 1)}
           className="mt-5 min-h-11 px-1.5 font-semibold text-texto underline underline-offset-[5px]"
         >
-          ← Paso anterior
+          {tx.pasoAnterior}
         </button>
       )}
     </div>

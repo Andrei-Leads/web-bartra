@@ -8,9 +8,10 @@ import { Migas } from "@/components/base/Migas";
 import { CtaFinal } from "@/components/secciones/CtaFinal";
 import { Obras } from "@/components/secciones/Obras";
 import { PreguntasFrecuentes, Recordatorio } from "@/components/secciones/ZonasPreguntas";
+import { contexto } from "@/lib/idioma";
 import { mensajeDeServicio } from "@/lib/mensajes";
 import { cn } from "@/lib/utils";
-import config from "@/site.config";
+import config from "@/site.config"; // solo para los slugs (iguales en los dos idiomas)
 
 // Un slug que no está en generateStaticParams se genera en la primera visita. Sin esto,
 // partialPrefetching sirve antes el App Shell con 200 y el 404 solo llega a la segunda.
@@ -22,26 +23,27 @@ export function generateStaticParams() {
 }
 
 // Servicio sin `contenido`: core devuelve `noindex, follow`. Slug inexistente: {}.
-export async function generateMetadata({ params }: PageProps<"/servicios/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[lang]/servicios/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const { config } = await contexto();
   return metadatosServicio(config, slug);
 }
-
-/** Texto corto del botón de WhatsApp del servicio (regla de Ysst): el servicio va en el mensaje. */
-const PEDIR = "Pedir presupuesto";
 
 /**
  * Ficha de servicio (encargo §7): h1 y foto en arco, `contenido` y «Qué incluye» con la pareja,
  * más fotos en collage, obras del servicio, preguntas, el recordatorio del taller y el CTA con su
  * mensaje. La pareja WhatsApp + Llamar sale tres veces (hero, tras «incluye», final).
  */
-export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
+export default async function Page({ params }: PageProps<"/[lang]/servicios/[slug]">) {
   const { slug } = await params;
+  const { idioma, tx, config } = await contexto();
+  // Texto corto del botón de WhatsApp del servicio (regla de Ysst): el servicio va en el mensaje.
+  const PEDIR = tx.pedirPresupuesto;
   const servicio = buscarServicio(config, slug);
   if (!servicio) notFound();
 
   const { contacto, negocio } = config;
-  const mensaje = mensajeDeServicio(servicio);
+  const mensaje = mensajeDeServicio(servicio, idioma);
   const [foto, ...fotos] = servicio.imagenes;
   const precio = servicio.precioDesde && precioDesde(servicio.precioDesde);
   const parrafos = servicio.contenido;
@@ -53,8 +55,8 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
           <div className="flex flex-col gap-5">
             <Migas
               migas={[
-                { href: "/", texto: "Inicio" },
-                { href: "/servicios", texto: "Servicios" },
+                { href: "/", texto: tx.inicio },
+                { href: "/servicios", texto: tx.servicios },
                 { href: `/servicios/${servicio.slug}`, texto: servicio.titulo },
               ]}
             />
@@ -64,11 +66,11 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
             <p className="max-w-[44ch] text-texto-suave text-pretty">{servicio.descripcion}</p>
             {precio && (
               <p className="font-titulo text-2xl">
-                {precio.desde && <span className="me-2 font-texto text-sm font-semibold tracking-[0.08em] text-texto-suave uppercase">Desde</span>}
+                {precio.desde && <span className="me-2 font-texto text-sm font-semibold tracking-[0.08em] text-texto-suave uppercase">{tx.desde}</span>}
                 {precio.importe}
               </p>
             )}
-            <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp={PEDIR} textoLlamar="Llamar al taller" grande className="mt-1.5" />
+            <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp={PEDIR} textoLlamar={tx.llamarAlTaller} grande className="mt-1.5" />
           </div>
           <div>
             {foto ? (
@@ -91,7 +93,7 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
       </section>
 
       {(parrafos.length > 0 || servicio.incluye.length > 0) && (
-        <section aria-label="Detalle del servicio" className="contenedor pb-[clamp(56px,7vw,96px)]">
+        <section aria-label={tx.detalleServicio} className="contenedor pb-[clamp(56px,7vw,96px)]">
           <div className="grid items-start gap-[clamp(32px,5vw,72px)] lg:grid-cols-2">
             <div className="flex max-w-[62ch] flex-col gap-[18px]">
               {parrafos.map((p) => (
@@ -102,7 +104,7 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
             </div>
             {servicio.incluye.length > 0 && (
               <div className="flex flex-col gap-[18px] rounded-tarjeta bg-superficie p-[clamp(24px,3vw,36px)]">
-                <h2 className="font-titulo text-[clamp(1.5rem,1.2rem+1vw,2rem)] leading-[1.1] font-medium">Qué incluye</h2>
+                <h2 className="font-titulo text-[clamp(1.5rem,1.2rem+1vw,2rem)] leading-[1.1] font-medium">{tx.queIncluye}</h2>
                 <ul className="grid gap-3">
                   {servicio.incluye.map((x) => (
                     <li key={x} className="flex items-baseline gap-3.5">
@@ -111,7 +113,7 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
                     </li>
                   ))}
                 </ul>
-                <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp={PEDIR} textoLlamar="Llamar" iconoLlamar={false} apilar={false} className="mt-1.5 [&>*]:flex-[1_1_160px]" />
+                <Pareja contacto={contacto} mensaje={mensaje} textoWhatsapp={PEDIR} textoLlamar={tx.llamar} iconoLlamar={false} apilar={false} className="mt-1.5 [&>*]:flex-[1_1_160px]" />
               </div>
             )}
           </div>
@@ -119,7 +121,7 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
       )}
 
       {fotos.length > 0 && (
-        <section aria-label="Más fotos" className="contenedor pb-[clamp(56px,7vw,96px)]">
+        <section aria-label={tx.masFotos} className="contenedor pb-[clamp(56px,7vw,96px)]">
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-6">
             {fotos.slice(0, 3).map((f, i) => (
               <li key={f.src}>
@@ -130,7 +132,7 @@ export default async function Page({ params }: PageProps<"/servicios/[slug]">) {
         </section>
       )}
 
-      <Obras trabajos={trabajosDelServicio(config.trabajos, servicio)} modo="servicio" antetitulo="Obras" titulo="Trabajos de este servicio" />
+      <Obras trabajos={trabajosDelServicio(config.trabajos, servicio)} modo="servicio" antetitulo={tx.obras} titulo={tx.trabajosDelServicio} />
       <PreguntasFrecuentes preguntas={servicio.preguntas} grupo="preguntas-servicio" />
       <Recordatorio anio={negocio.anioFundacion} ciudad={contacto.direccion.ciudad} />
       <CtaFinal contacto={contacto} mensaje={mensaje} textoWhatsapp={PEDIR} />

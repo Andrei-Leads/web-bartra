@@ -1,5 +1,6 @@
 import type { Imagen } from "@andrei-leads/core";
 
+import { contexto } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 
 import { Foto } from "./Foto";
@@ -24,17 +25,18 @@ type Props = {
 const CAPA = "relative m-0 [@media(scripting:enabled)]:col-start-1 [@media(scripting:enabled)]:row-start-1";
 const ROTULO = "absolute top-4 z-[3] rounded-chip bg-superficie px-3 py-1 text-sm font-semibold text-texto";
 
-export function AntesDespues({ antes, despues, sizes, preload, className }: Props) {
+export async function AntesDespues({ antes, despues, sizes, preload, className }: Props) {
+  const { tx } = await contexto();
   return (
-    <DeslizadorAntesDespues className={className}>
+    <DeslizadorAntesDespues className={className} etiqueta={tx.compararAntesDespues} palabraAntes={tx.porcientoAntes}>
       <figure data-capa="despues" className={CAPA}>
         <Foto imagen={despues} sinEtiqueta sizes={sizes} proporcion="4/3" preload={preload}>
-          <span className={cn(ROTULO, "right-4")}>Después</span>
+          <span className={cn(ROTULO, "right-4")}>{tx.despues}</span>
         </Foto>
       </figure>
       <figure data-capa="antes" className={cn(CAPA, "[@media(scripting:enabled)]:[clip-path:var(--recorte,none)]")}>
         <Foto imagen={antes} sinEtiqueta sizes={sizes} proporcion="4/3">
-          <span className={cn(ROTULO, "left-4")}>Antes</span>
+          <span className={cn(ROTULO, "left-4")}>{tx.antes}</span>
         </Foto>
       </figure>
     </DeslizadorAntesDespues>

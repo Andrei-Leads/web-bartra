@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  fechaResena,
   mediaVisible,
   type Resena,
   type SiteConfig,
@@ -8,6 +7,8 @@ import {
 } from "@andrei-leads/core";
 
 import { Foto } from "@/components/base/Foto";
+import { fechaResenaDe } from "@/lib/diccionario";
+import { contexto } from "@/lib/idioma";
 import { totalResenas } from "@/lib/textos";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ const GUIJARROS = [
  * chincheta, giro fijo y alterno de ±1,5° solo en escritorio y sin «reducir movimiento» (CSS
  * `.nota`). Mosaico en 2 columnas en escritorio y apiladas en móvil. Sin reseñas, fuera.
  */
-export function Resenas({
+export async function Resenas({
   resenas,
   valoracion,
   fichaGoogle,
@@ -41,6 +42,7 @@ export function Resenas({
   max,
 }: Props) {
   if (resenas.length === 0) return null;
+  const { idioma, tx } = await contexto();
   const notas = [...resenas]
     .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""))
     .slice(0, max);
@@ -61,10 +63,10 @@ export function Resenas({
             >
               ★
             </span>
-            Reseñas
+            {tx.resenasTitulo}
           </p>
           <h2 id="titulo-resenas" className="h2">
-            El tablón del taller
+            {tx.tablon}
           </h2>
           {valoracion && (
             <p className="text-[17px] text-texto-suave">
@@ -72,9 +74,9 @@ export function Resenas({
                 ★
               </span>{" "}
               <strong className="text-texto">
-                {mediaVisible(valoracion.media)} de 5
+                {mediaVisible(valoracion.media)} {tx.de5}
               </strong>{" "}
-              · {totalResenas(valoracion.total)} en Google
+              · {totalResenas(valoracion.total, idioma)} {tx.enGoogle}
             </p>
           )}
         </div>
@@ -85,7 +87,7 @@ export function Resenas({
             rel="noopener"
             className="enlace"
           >
-            Ver todas en Google&nbsp;→
+            {tx.verTodasGoogle.replace(" →", "")}&nbsp;→
           </a>
         )}
       </div>
@@ -147,7 +149,7 @@ export function Resenas({
                     {"★".repeat(Math.round(r.puntuacion)) +
                       "☆".repeat(5 - Math.round(r.puntuacion))}
                   </span>
-                  <span className="sr-only">{r.puntuacion} de 5 estrellas</span>
+                  <span className="sr-only">{r.puntuacion} {tx.de5} {tx.estrellas}</span>
                 </p>
                 <p className="text-[17px] leading-[1.6] text-pretty">
                   {r.texto}
@@ -168,7 +170,7 @@ export function Resenas({
                     </strong>
                     {r.fecha && (
                       <span className="text-sm text-texto-suave">
-                        {fechaResena(r.fecha)}
+                        {fechaResenaDe(r.fecha, idioma)}
                       </span>
                     )}
                   </span>

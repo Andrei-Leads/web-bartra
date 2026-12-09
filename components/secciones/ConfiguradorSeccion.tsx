@@ -4,6 +4,7 @@ import { BotonLlamada, BotonWhatsApp, minusculaInicial, telefonoVisible, type Se
 import { Foto } from "@/components/base/Foto";
 import { Configurador } from "@/components/cliente/Configurador";
 import { IconoTelefono, IconoWhatsApp } from "@/components/Iconos";
+import { contexto } from "@/lib/idioma";
 import { pieConjunto } from "@/lib/textos";
 
 type Props = {
@@ -19,8 +20,9 @@ type Props = {
  * el título en frase de cada servicio. Sin JS (`scripting: none`), la lista de servicios enlazados y
  * el WhatsApp con el mensaje general.
  */
-export function ConfiguradorSeccion({ servicios, nombre, contacto, mensaje }: Props) {
+export async function ConfiguradorSeccion({ servicios, nombre, contacto, mensaje }: Props) {
   if (!contacto.whatsapp) return null;
+  const { idioma, tx } = await contexto();
   const conFoto = servicios.slice(0, 6);
   const pieFotos = pieConjunto(conFoto.flatMap((s) => s.imagenes.slice(0, 1)));
   const opciones = servicios.map((s, i) => {
@@ -45,11 +47,11 @@ export function ConfiguradorSeccion({ servicios, nombre, contacto, mensaje }: Pr
     <section id="configurador" aria-labelledby="titulo-configurador" className="px-[clamp(12px,3vw,40px)] pt-[clamp(24px,4vw,48px)] pb-[clamp(72px,9vw,128px)]">
       <div className="mx-auto max-w-[1080px] rounded-[clamp(32px,5vw,64px)_clamp(40px,6vw,80px)_clamp(32px,5vw,64px)_clamp(36px,5vw,72px)] bg-superficie px-[clamp(18px,5vw,64px)] py-[clamp(28px,5vw,64px)] shadow-suave">
         <div className="mb-7 flex flex-col gap-3">
-          <p className="antetitulo">Pide presupuesto</p>
+          <p className="antetitulo">{tx.pidePresupuesto}</p>
           <h2 id="titulo-configurador" className="h2">
-            Cuéntanos qué necesitas en tres toques
+            {tx.tresToques}
           </h2>
-          <p className="max-w-[48ch] text-texto-suave">Preparamos el mensaje por ti y lo envías por WhatsApp. No te pedimos datos.</p>
+          <p className="max-w-[48ch] text-texto-suave">{tx.preparamos}</p>
         </div>
 
         <Configurador
@@ -57,10 +59,11 @@ export function ConfiguradorSeccion({ servicios, nombre, contacto, mensaje }: Pr
           nombre={nombre}
           whatsapp={contacto.whatsapp}
           pieFotos={pieFotos}
+          idioma={idioma}
           llamada={
             <BotonLlamada telefono={contacto.telefono} className="boton boton-tierra">
               <IconoTelefono />
-              Prefiero llamar ·&nbsp;{telefonoVisible(contacto.telefono)}
+              {tx.prefieroLlamar} ·&nbsp;{telefonoVisible(contacto.telefono)}
             </BotonLlamada>
           }
         />
@@ -81,7 +84,7 @@ export function ConfiguradorSeccion({ servicios, nombre, contacto, mensaje }: Pr
           </ul>
           <BotonWhatsApp numero={contacto.whatsapp} mensaje={mensaje} className="boton boton-grande boton-guijarro max-lg:w-full">
             <IconoWhatsApp tamano={21} />
-            Escríbenos por WhatsApp
+            {tx.escribenos}
           </BotonWhatsApp>
         </div>
       </div>

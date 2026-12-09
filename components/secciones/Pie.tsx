@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { BotonLlamada, direccionLinea, enlacesLegales, formatearHorario, listaRedes, telefonoVisible, type Ancla, type SiteConfig } from "@andrei-leads/core";
+import { BotonLlamada, direccionLinea, listaRedes, telefonoVisible, type Ancla, type SiteConfig } from "@andrei-leads/core";
 
 import { MapaPie } from "@/components/secciones/MapaPie";
+import { SelectorIdioma } from "@/components/cliente/SelectorIdioma";
 import { anioActual } from "@/lib/anio";
+import { enlacesLegalesDe, horarioDe } from "@/lib/diccionario";
+import { contexto } from "@/lib/idioma";
 
 type Props = {
   negocio: Pick<SiteConfig["negocio"], "nombre" | "nombreLegal" | "anioFundacion">;
@@ -19,6 +22,7 @@ const TITULO = "mb-1.5 text-[13px] font-semibold tracking-[0.08em] text-texto-su
  */
 export async function Pie({ negocio, contacto, redes, enlaces }: Props) {
   const anio = await anioActual();
+  const { idioma, tx } = await contexto();
   const listaRedesPie = listaRedes(redes);
   const d = contacto.direccion;
   return (
@@ -27,13 +31,13 @@ export async function Pie({ negocio, contacto, redes, enlaces }: Props) {
         <div>
           <p className="inline-flex aspect-[1.15] max-w-[260px] min-w-[180px] -rotate-3 flex-col items-center justify-center gap-0.5 rounded-guijarro-1 bg-superficie p-6 text-center outline-[1.5px] -outline-offset-[9px] outline-acento outline-dashed motion-reduce:rotate-0">
             <strong className="font-titulo text-xl leading-[1.15] font-medium [overflow-wrap:anywhere]">{negocio.nombre}</strong>
-            {negocio.anioFundacion && <span className="text-sm text-texto-suave">desde {negocio.anioFundacion}</span>}
+            {negocio.anioFundacion && <span className="text-sm text-texto-suave">{tx.desdeMin} {negocio.anioFundacion}</span>}
           </p>
         </div>
-        <nav aria-label="Pie" className="flex flex-col gap-1">
-          <h2 className={TITULO}>Páginas</h2>
+        <nav aria-label={tx.pie} className="flex flex-col gap-1">
+          <h2 className={TITULO}>{tx.paginas}</h2>
           <ul className="flex flex-col">
-            {[{ href: "/", texto: "Inicio" }, ...enlaces].map((e) => (
+            {[{ href: "/", texto: tx.inicio }, ...enlaces].map((e) => (
               <li key={e.href}>
                 <Link href={e.href} className="flex min-h-11 items-center no-underline hover:underline">
                   {e.texto}
@@ -43,7 +47,7 @@ export async function Pie({ negocio, contacto, redes, enlaces }: Props) {
           </ul>
         </nav>
         <div className="flex flex-col gap-1.5 text-base">
-          <h2 className={TITULO}>Contacto</h2>
+          <h2 className={TITULO}>{tx.contacto}</h2>
           <BotonLlamada telefono={contacto.telefono} className="flex min-h-11 items-center font-semibold no-underline hover:underline">
             {telefonoVisible(contacto.telefono)}
           </BotonLlamada>
@@ -56,9 +60,9 @@ export async function Pie({ negocio, contacto, redes, enlaces }: Props) {
           <p>{direccionLinea(d)}</p>
         </div>
         <div className="flex flex-col gap-1.5 text-base">
-          <h2 className={TITULO}>Horario</h2>
+          <h2 className={TITULO}>{tx.horario}</h2>
           <ul className="flex flex-col gap-1.5">
-            {formatearHorario(contacto.horario).map((l) => (
+            {horarioDe(contacto.horario, idioma).map((l) => (
               <li key={l.dias}>
                 <strong className="font-semibold">{l.dias}</strong>
                 <br />
@@ -70,11 +74,14 @@ export async function Pie({ negocio, contacto, redes, enlaces }: Props) {
       </div>
       <MapaPie nombre={negocio.nombre} contacto={contacto} mapa="/fotos/mapa.webp" />
       <div className="mx-auto mt-10 flex max-w-[1180px] flex-wrap justify-between gap-x-6 gap-y-3 border-t-[1.5px] border-dashed border-borde pt-5 text-sm text-texto-suave">
-        <p>
-          © {anio} {negocio.nombreLegal}
-        </p>
-        <ul aria-label="Legal y redes" className="flex flex-wrap gap-x-5 gap-y-1">
-          {[...enlacesLegales, ...listaRedesPie].map((e) => (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p>
+            © {anio} {negocio.nombreLegal}
+          </p>
+          <SelectorIdioma actual={idioma} etiqueta={tx.idiomaEtiqueta} />
+        </div>
+        <ul aria-label={tx.legalRedes} className="flex flex-wrap gap-x-5 gap-y-1">
+          {[...enlacesLegalesDe(idioma), ...listaRedesPie].map((e) => (
             <li key={e.href}>
               <Link href={e.href} className="inline-flex min-h-11 items-center underline underline-offset-3">
                 {e.texto}
