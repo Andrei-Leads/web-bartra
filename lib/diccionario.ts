@@ -114,7 +114,7 @@ const ES = {
   legalRedes: "Legal y redes",
   dondeEstamos: "Dónde estamos",
   mapa: "Mapa",
-  verMapa: "Ver mapa interactivo",
+  verMapa: "Ver mapa",
   // CTA final
   pasamos: "¿Pasamos a verlo?",
   ctaWa: "Mándanos un par de fotos por WhatsApp o llámanos.",
@@ -168,10 +168,6 @@ const ES = {
   pasoAnterior: "← Paso anterior",
   mensajeConfigurador: (que: string, donde: string, cuando: string) =>
     `Hola, os escribo desde vuestra web. Necesito ${que} para ${donde}, ${cuando}. ¿Cuándo podéis pasar a verlo?`,
-  // Mapa interactivo
-  acercar: "Acercar",
-  alejar: "Alejar",
-  pantallaCompleta: "Pantalla completa",
   // Legales (las páginas siguen en castellano)
   avisoLegal: "Aviso legal",
   privacidad: "Política de privacidad",
@@ -271,7 +267,7 @@ const CA: Textos = {
   legalRedes: "Legal i xarxes",
   dondeEstamos: "On som",
   mapa: "Mapa",
-  verMapa: "Veure el mapa interactiu",
+  verMapa: "Veure el mapa",
   pasamos: "Passem a veure-ho?",
   ctaWa: "Envia'ns un parell de fotos per WhatsApp o truca'ns.",
   ctaSinWa: "Truca'ns i explica'ns què necessites.",
@@ -318,9 +314,6 @@ const CA: Textos = {
   pasoAnterior: "← Pas anterior",
   mensajeConfigurador: (que: string, donde: string, cuando: string) =>
     `Hola, us escric des del vostre web. Necessito ${que} per a ${donde}, ${cuando}. Quan podríeu passar a veure-ho?`,
-  acercar: "Apropa",
-  alejar: "Allunya",
-  pantallaCompleta: "Pantalla completa",
   avisoLegal: "Avís legal",
   privacidad: "Política de privacitat",
   cookies: "Política de galetes",

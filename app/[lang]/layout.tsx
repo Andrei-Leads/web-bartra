@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Figtree, Jost } from "next/font/google";
-import { Analitica, crearMetadatos, DatosEstructurados, estiloMarca } from "@andrei-leads/core";
+import { Analitica, AvisoCookies, crearMetadatos, DatosEstructurados, estiloMarca } from "@andrei-leads/core";
 
 import "../globals.css";
 import { BarraMovil } from "@/components/base/BarraMovil";
@@ -40,6 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="min-h-dvh pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-0">
         <DatosEstructurados config={config} />
         <Analitica config={config} />
+        <AvisoCookies config={config} idioma={idioma} />
         <a href="#contenido" className="fixed top-3 left-3 z-50 -translate-y-[200%] rounded-boton bg-superficie px-5 py-3 font-semibold focus-visible:translate-y-0">
           {tx.saltar}
         </a>
